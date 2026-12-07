@@ -1,0 +1,21 @@
+---
+- name: Configure and deploy devops VM
+  hosts: vm
+  become: true
+  roles:
+    - base
+    - ssh
+    - nginx
+    - app
+
+- name: Retire one-time bootstrap privilege using the automation identity
+  hosts: vm
+  gather_facts: false
+  become: true
+  vars:
+    ansible_user: devops
+  tasks:
+    - name: Remove temporary bootstrap sudo grant
+      ansible.builtin.file:
+        path: /etc/sudoers.d/80-kr3-bootstrap
+        state: absent
